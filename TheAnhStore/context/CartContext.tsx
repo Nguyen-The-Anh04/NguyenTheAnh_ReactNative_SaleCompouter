@@ -20,12 +20,18 @@ type CartContextType = {
   increaseQuantity: (id: number) => void;
   decreaseQuantity: (id: number) => void;
   total: number;
+  discount: number;
+  setDiscount: (value: number) => void;
+  selectedCode: string;
+  setSelectedCode: (value: string) => void;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [discount, setDiscount] = useState(0); // ✅ thêm
+  const [selectedCode, setSelectedCode] = useState(""); // ✅ thêm
 
   const showMessage = (msg: string) => {
     if (Platform.OS === "android") {
@@ -57,6 +63,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const clearCart = () => {
     setCart([]);
+    setDiscount(0);
+    setSelectedCode("");
     showMessage("Đã xóa toàn bộ giỏ hàng");
   };
 
@@ -85,7 +93,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
-  // ✅ Tính tổng tiền
+  // ✅ Tổng tiền
   const total = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [cart]
@@ -102,6 +110,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         increaseQuantity,
         decreaseQuantity,
         total,
+        discount,
+        setDiscount,
+        selectedCode,
+        setSelectedCode,
       }}
     >
       {children}

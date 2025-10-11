@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, Button, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router"; // hook mới
 
-import { API_ORDER_URL } from "../../utils/config"; // file bạn khai báo host tự động
+import { API_BASE_URL } from "../../utils/config"; // file bạn khai báo host tự động
 
 interface Notification {
   Id: number;
@@ -26,7 +26,7 @@ export default function Notifications() {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch(`${API_ORDER_URL}/api/notifications/${userId}`);
+      const res = await fetch(`${API_BASE_URL}/api/notifications/${userId}`);
       const data: Notification[] = await res.json();
       setNotifications(data);
     } catch (err) {
@@ -36,12 +36,12 @@ export default function Notifications() {
 
   const markRead = async (id: number) => {
     try {
-      await fetch(`${API_ORDER_URL}/api/notifications/read`, {
+      await fetch(`${API_BASE_URL}/api/notifications/read`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notificationId: id }),
       });
-      fetchNotifications(); // reload
+      fetchNotifications(); // reload notifications
     } catch (err) {
       console.log(err);
     }

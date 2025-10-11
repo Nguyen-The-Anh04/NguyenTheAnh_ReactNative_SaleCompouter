@@ -96,6 +96,8 @@ const notificationRoute = require('./routes/notificationRoute');
 app.use(express.json());
 app.use('/api/notifications', notificationRoute);
 
+const hoaDonRoutes = require('./routes/hoaDonRoutes');
+app.use('/api/hoadon', hoaDonRoutes);
 
 // Start server
 const PORT = process.env.PORT || 3000;

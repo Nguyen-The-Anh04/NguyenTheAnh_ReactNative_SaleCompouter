@@ -1,7 +1,9 @@
 // utils/api.ts
 //ko có 172 thì load được trên web
 export const API_BASE = 'http://localhost:3000';
-// export const API_BASE = 'http://172.20.10.2:3000';
+
+// 172 mã ip điện thoại phát ra ( chạy trên điện thoại )
+//export const API_BASE = 'http://172.20.10.2:3000';
 
 //
 export async function fetchProductById(id: number) {

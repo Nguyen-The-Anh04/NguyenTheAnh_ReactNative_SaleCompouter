@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter } from "expo-router";
 import React from "react";
 import {
   FlatList,
@@ -10,21 +10,47 @@ import {
   View,
   Alert,
 } from "react-native";
+import { Picker } from "@react-native-picker/picker";
 import { CartItem, useCart } from "../../context/CartContext";
 
 export default function CartScreen() {
   const router = useRouter();
-  const { cart, removeFromCart, updateQuantity } = useCart();
+  const { cart, removeFromCart, updateQuantity, discount, setDiscount, selectedCode, setSelectedCode } = useCart();
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const shippingFee = subtotal >= 45000 ? 0 : 15000;
+  const freeshipExtra = subtotal >= 200000;
+  const discountAmount = (subtotal * discount) / 100;
+  const total = subtotal - discountAmount + shippingFee;
+
+  const promoCodes = [
+    { code: "SHOP15", label: "SHOP15 - Giảm 5% cho mọi đơn", min: 0, discount: 5 },
+    { code: "VIP23", label: "VIP23 - Giảm 15% (đơn > 300.000.000₫)", min: 300_000_000, discount: 15 },
+    { code: "KING34", label: "KING34 - Giảm 25% (đơn > 300.000.000₫)", min: 300_000_000, discount: 25 },
+  ];
+
+  const handleSelectCode = (code: string) => {
+    setSelectedCode(code);
+    const selected = promoCodes.find((c) => c.code === code);
+    if (selected) {
+      if (subtotal >= selected.min) {
+        setDiscount(selected.discount);
+        Alert.alert("🎉 Mã hợp lệ", `Áp dụng giảm ${selected.discount}%`);
+      } else {
+        setDiscount(0);
+        Alert.alert("⚠️ Không đủ điều kiện", `Đơn hàng cần trên ${selected.min.toLocaleString()}₫ để dùng mã này`);
+      }
+    }
+  };
+
 
   const renderItem: ListRenderItem<CartItem> = ({ item }) => (
     <View style={styles.item}>
       <Image source={item.image} style={styles.image} />
       <View style={{ flex: 1, marginLeft: 10 }}>
         <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.desc}>Sản phẩm chất lượng cao - bảo hành 12 tháng</Text>
+        <Text style={styles.desc}>Hàng chính hãng - Bảo hành 12 tháng</Text>
         <Text style={styles.price}>{item.price.toLocaleString()}₫</Text>
 
         {/* Số lượng */}
@@ -39,9 +65,7 @@ export default function CartScreen() {
           >
             <Text style={styles.qtyText}>-</Text>
           </TouchableOpacity>
-
           <Text style={styles.qtyNumber}>{item.quantity}</Text>
-
           <TouchableOpacity
             onPress={() => updateQuantity(item.id, item.quantity + 1)}
             style={styles.qtyBtn}
@@ -50,7 +74,6 @@ export default function CartScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Thông báo hàng sắp hết */}
         {item.quantity <= 5 && (
           <Text style={styles.lowStock}>⚠️ Chỉ còn ít sản phẩm</Text>
         )}
@@ -59,9 +82,13 @@ export default function CartScreen() {
       {/* Xóa + Wishlist */}
       <View style={styles.actionBtns}>
         <TouchableOpacity onPress={() => removeFromCart(item.id)}>
-          <Text style={styles.remove}> 🗑</Text>
+          <Text style={styles.remove}>🗑</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => Alert.alert("Đã lưu", "Sản phẩm đã được thêm vào danh sách yêu thích")}>
+        <TouchableOpacity
+          onPress={() =>
+            Alert.alert("Đã lưu", "Sản phẩm đã thêm vào danh sách yêu thích")
+          }
+        >
           <Text style={styles.wishlist}>♡</Text>
         </TouchableOpacity>
       </View>
@@ -70,32 +97,92 @@ export default function CartScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Thanh tiến trình số lượng */}
-      <Text style={styles.summaryText}>
-        Bạn có {totalItems} sản phẩm trong giỏ
-      </Text>
+      <Text style={styles.summaryText}>🛍 Bạn có {totalItems} sản phẩm</Text>
 
       <FlatList
         data={cart}
         renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={
-          <Text style={styles.empty}>🛒 Giỏ hàng của bạn đang trống</Text>
+          <Text style={styles.empty}>Giỏ hàng của bạn đang trống</Text>
         }
       />
 
       {cart.length > 0 && (
         <View style={styles.footer}>
-          <Text style={styles.total}>Tổng: {total.toLocaleString()}₫</Text>
-          {total >= 2000000 && (
-            <Text style={styles.freeShip}>🎉 Bạn được miễn phí vận chuyển!</Text>
+          {/* Phí vận chuyển */}
+          <View style={styles.rowBetween}>
+            <Text style={styles.label}>Phí vận chuyển</Text>
+            <Text style={styles.value}>
+              {shippingFee === 0 ? "Miễn phí" : `${shippingFee.toLocaleString()}₫`}
+            </Text>
+          </View>
+
+          {freeshipExtra && (
+            <Text style={styles.freeShip}>🎁 Mã khuyến mại của shop!</Text>
           )}
+
+          {/* Combo mã khuyến mãi */}
+          <Text style={[styles.label, { marginTop: 10 }]}>Chọn mã khuyến mãi:</Text>
+          <View style={styles.pickerBox}>
+            <Picker
+              selectedValue={selectedCode}
+              onValueChange={(itemValue) => handleSelectCode(itemValue)}
+            >
+              <Picker.Item label="-- Chọn mã giảm giá --" value={null} />
+              {promoCodes.map((code) => (
+                <Picker.Item
+                  key={code.code}
+                  label={
+                    subtotal >= code.min
+                      ? code.label
+                      : `${code.label} (Không đủ điều kiện)`
+                  }
+                  value={code.code}
+                  color={subtotal >= code.min ? "#000" : "#aaa"}
+                />
+              ))}
+            </Picker>
+          </View>
+
+          {/* Tạm tính */}
+          <View style={styles.rowBetween}>
+            <Text style={styles.label}>Tạm tính</Text>
+            <Text style={styles.value}>{subtotal.toLocaleString()}₫</Text>
+          </View>
+
+          {/* Giảm giá */}
+          {discount > 0 && (
+            <View style={styles.rowBetween}>
+              <Text style={styles.label}>Giảm giá ({discount}%)</Text>
+              <Text style={[styles.value, { color: "green" }]}>
+                -{discountAmount.toLocaleString()}₫
+              </Text>
+            </View>
+          )}
+
+          {/* Tổng cộng */}
+          <View style={styles.rowBetween}>
+            <Text style={styles.totalLabel}>Tổng cộng</Text>
+            <Text style={styles.totalValue}>{total.toLocaleString()}₫</Text>
+          </View>
+
           <TouchableOpacity
             style={styles.checkoutBtn}
-            onPress={() => router.push('/product/checkout')}
+            onPress={() => router.push("/product/checkout")}
           >
-            <Text style={styles.checkoutText}>Tiến hành thanh toán</Text>
+            <Text style={styles.checkoutText}>Mua hàng ({totalItems})</Text>
           </TouchableOpacity>
+
+          {/* Nút tiếp tục mua sắm */}
+          <TouchableOpacity
+            style={[styles.checkoutBtn, { marginBottom: 8, backgroundColor: "#4CAF50" }]}
+            onPress={() => router.push("/")}
+          >         
+            <Text style={styles.checkoutText}>🛍 Tiếp tục mua sắm</Text>
+        </TouchableOpacity>
+
+
         </View>
       )}
     </View>
@@ -147,8 +234,22 @@ const styles = StyleSheet.create({
     borderTopColor: "#ccc",
     backgroundColor: "#fff",
   },
-  total: { fontSize: 16, fontWeight: "bold", textAlign: "right" },
-  freeShip: { fontSize: 13, color: "green", textAlign: "right", marginTop: 4 },
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginVertical: 4,
+  },
+  label: { fontSize: 14, color: "#555" },
+  value: { fontSize: 14, fontWeight: "600", color: "#333" },
+  pickerBox: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 6,
+    marginVertical: 6,
+  },
+  freeShip: { fontSize: 13, color: "green", marginTop: 4 },
+  totalLabel: { fontSize: 15, fontWeight: "bold", color: "#222" },
+  totalValue: { fontSize: 16, fontWeight: "bold", color: "#2196F3" },
   checkoutBtn: {
     backgroundColor: "#2196F3",
     paddingVertical: 12,

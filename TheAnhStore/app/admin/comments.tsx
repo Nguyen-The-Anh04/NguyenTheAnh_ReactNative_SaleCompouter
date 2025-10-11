@@ -9,16 +9,18 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { API_ORDER_URL } from "../../utils/config";
+import { API_BASE_URL } from "../../utils/config";
 
-// Kiểu dữ liệu Review
 type Review = {
   DanhGiaID: number;
   UserID: number;
   SanPhamID: number;
   NoiDung: string;
   SoSao: number;
-  Reply?: string; // ✅ phản hồi từ admin
+  PhanHoi?: {
+    PhanHoiID: number;
+    NoiDung: string;
+  };
 };
 
 export default function ReviewList() {
@@ -26,13 +28,27 @@ export default function ReviewList() {
   const [loading, setLoading] = useState(true);
   const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
 
-  // API: lấy danh sách đánh giá
+  // 🔹 Lấy tất cả đánh giá
   const fetchReviews = async () => {
     try {
-      const res = await fetch(`${API_ORDER_URL}/api/danhgia`);
+      const res = await fetch(`${API_BASE_URL}/api/danhgia`);
       if (!res.ok) throw new Error("❌ Lỗi khi lấy đánh giá");
-      const data = await res.json();
-      setReviews(data);
+      const data: Review[] = await res.json();
+
+      // 🔹 Lấy phản hồi từng đánh giá
+      const reviewsWithReply = await Promise.all(
+        data.map(async (r) => {
+          const resp = await fetch(`${API_BASE_URL}/api/phanhoi/${r.DanhGiaID}`);
+          if (!resp.ok) return { ...r, PhanHoi: undefined };
+          const phanHoiData = await resp.json();
+          return {
+            ...r,
+            PhanHoi: phanHoiData.length > 0 ? phanHoiData[0] : undefined,
+          };
+        })
+      );
+
+      setReviews(reviewsWithReply);
     } catch (err) {
       console.error("🔥 fetchReviews error:", err);
       Alert.alert("Lỗi", "Không thể tải đánh giá");
@@ -45,61 +61,106 @@ export default function ReviewList() {
     fetchReviews();
   }, []);
 
-  // API: gửi phản hồi admin
-  const handleReply = async (id: number) => {
+  // 🔹 Hàm tạo phản hồi mới
+  const handleCreateReply = async (danhGiaId: number, content: string) => {
+    if (!content || content.trim() === "") {
+      Alert.alert("❌ Vui lòng nhập nội dung phản hồi");
+      return;
+    }
     try {
-      const res = await fetch(`${API_ORDER_URL}/api/phanhoi/reply/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/phanhoi`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ DanhGiaID: danhGiaId, AdminID: 1, NoiDung: content }),
+      });
+      if (!res.ok) throw new Error("❌ Lỗi khi tạo phản hồi");
+      Alert.alert("✅ Thành công", "Đã tạo phản hồi");
+      setReplyDraft((prev) => ({ ...prev, [danhGiaId]: "" }));
+      fetchReviews();
+    } catch (err) {
+      console.error("🔥 createReply error:", err);
+      Alert.alert("Lỗi", "Không thể tạo phản hồi");
+    }
+  };
+
+  // 🔹 Hàm cập nhật phản hồi
+  const handleUpdateReply = async (phanHoiId: number, content: string) => {
+    if (!content || content.trim() === "") {
+      Alert.alert("❌ Vui lòng nhập nội dung phản hồi");
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/phanhoi/${phanHoiId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reply: replyDraft[id] }),
+        body: JSON.stringify({ NoiDung: content }),
       });
-
-      if (!res.ok) throw new Error("❌ Lỗi khi gửi phản hồi");
-
-      Alert.alert("✅ Thành công", "Đã phản hồi đánh giá");
-      setReplyDraft((prev) => ({ ...prev, [id]: "" }));
-      fetchReviews(); // load lại danh sách sau khi phản hồi
+      if (!res.ok) throw new Error("❌ Lỗi khi cập nhật phản hồi");
+      Alert.alert("✅ Thành công", "Đã cập nhật phản hồi");
+      setReplyDraft((prev) => ({ ...prev, [phanHoiId]: "" }));
+      fetchReviews();
     } catch (err) {
-      console.error("🔥 reply error:", err);
-      Alert.alert("Lỗi", "Không gửi được phản hồi");
+      console.error("🔥 updateReply error:", err);
+      Alert.alert("Lỗi", "Không thể cập nhật phản hồi");
     }
   };
 
   if (loading) return <ActivityIndicator size="large" color="blue" />;
 
-  // Render từng review
-  const renderItem = ({ item }: { item: Review }) => (
-    <View style={styles.reviewCard}>
-      <Text style={styles.star}>⭐ {item.SoSao}</Text>
-      <Text style={styles.content}>{item.NoiDung}</Text>
-      <Text style={styles.user}>👤 User ID: {item.UserID}</Text>
-      <Text style={styles.product}>📦 Product ID: {item.SanPhamID}</Text>
+  const renderItem = ({ item }: { item: Review }) => {
+    const phanHoiId = item.PhanHoi?.PhanHoiID;
 
-      {item.Reply ? (
-        <View style={styles.replyBox}>
-          <Text style={styles.replyLabel}>👨💻 Admin phản hồi:</Text>
-          <Text style={styles.replyText}>{item.Reply}</Text>
-        </View>
-      ) : (
-        <View style={{ marginTop: 8 }}>
-          <TextInput
-            style={styles.input}
-            placeholder="Nhập phản hồi..."
-            value={replyDraft[item.DanhGiaID] || ""}
-            onChangeText={(text) =>
-              setReplyDraft((prev) => ({ ...prev, [item.DanhGiaID]: text }))
-            }
-          />
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => handleReply(item.DanhGiaID)}
-          >
-            <Text style={styles.buttonText}>Gửi phản hồi</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-  );
+    return (
+      <View style={styles.reviewCard}>
+        <Text style={styles.star}>⭐ {item.SoSao}</Text>
+        <Text style={styles.content}>{item.NoiDung}</Text>
+        <Text style={styles.user}>👤 User ID: {item.UserID}</Text>
+        <Text style={styles.product}>📦 Product ID: {item.SanPhamID}</Text>
+
+        {item.PhanHoi ? (
+          <View style={styles.replyBox}>
+            <Text style={styles.replyLabel}>👨💻 Admin phản hồi:</Text>
+            <Text style={styles.replyText}>{item.PhanHoi.NoiDung}</Text>
+
+            <TextInput
+              style={styles.input}
+              value={replyDraft[phanHoiId!] || item.PhanHoi.NoiDung}
+              onChangeText={(text) =>
+                setReplyDraft((prev) => ({ ...prev, [phanHoiId!]: text }))
+              }
+            />
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() =>
+                handleUpdateReply(phanHoiId!, replyDraft[phanHoiId!] || item.PhanHoi!.NoiDung)
+              }
+            >
+              <Text style={styles.buttonText}>Cập nhật phản hồi</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={{ marginTop: 8 }}>
+            <TextInput
+              style={styles.input}
+              placeholder="Nhập phản hồi..."
+              value={replyDraft[item.DanhGiaID] || ""}
+              onChangeText={(text) =>
+                setReplyDraft((prev) => ({ ...prev, [item.DanhGiaID]: text }))
+              }
+            />
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() =>
+                handleCreateReply(item.DanhGiaID, replyDraft[item.DanhGiaID] || "")
+              }
+            >
+              <Text style={styles.buttonText}>Gửi phản hồi</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+    );
+  };
 
   return (
     <FlatList

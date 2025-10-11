@@ -19,13 +19,76 @@ exports.getHoaDonById = (req, res) => {
 };
 
 // 3. Lấy danh sách hóa đơn theo UserId
+// controllers/hoaDonController.js
 exports.getHoaDonByUser = (req, res) => {
   const { userId } = req.params;
-  db.query('SELECT * FROM tbl_HoaDon WHERE UserId = ? ORDER BY MaHoaDon DESC', [userId], (err, results) => {
-    if (err) return res.status(500).json({ error: err });
-    res.json(results);
+
+  if (!userId) {
+    return res.status(400).json({ message: "Thiếu userId" });
+  }
+
+  const sql = `
+    SELECT 
+      h.MaHoaDon,
+      h.TenKhachHang,
+      h.SoDienThoai,
+      h.TongGia,
+      h.DiaChi,
+      h.HinhThucThanhToan,
+      h.TrangThai,
+      h.NgayTao,
+      c.MaSanPham,
+      c.SoLuong,
+      c.TongGia AS GiaSanPham,
+      p.TenSanPham,
+      p.HinhAnh
+    FROM tbl_HoaDon h
+    LEFT JOIN tbl_ChiTietHoaDon c ON h.MaHoaDon = c.MaHoaDon
+    LEFT JOIN tbl_SanPham p ON c.MaSanPham = p.MaSanPham
+    WHERE h.UserId = ?
+    ORDER BY h.MaHoaDon DESC
+  `;
+
+  db.query(sql, [userId], (err, results) => {
+    if (err) {
+      console.error("❌ SQL Error (getHoaDonByUser):", err.sqlMessage);
+      return res.status(500).json({ error: err.message });
+    }
+
+    // Gom sản phẩm theo MaHoaDon
+    const ordersMap = {};
+
+    results.forEach(row => {
+      if (!ordersMap[row.MaHoaDon]) {
+        ordersMap[row.MaHoaDon] = {
+          MaHoaDon: row.MaHoaDon,
+          TenKhachHang: row.TenKhachHang,
+          SoDienThoai: row.SoDienThoai,
+          TongGia: row.TongGia,
+          DiaChi: row.DiaChi,
+          HinhThucThanhToan: row.HinhThucThanhToan,
+          TrangThai: row.TrangThai,
+          NgayTao: row.NgayTao,
+          items: [],
+        };
+      }
+
+      if (row.MaSanPham) {
+        ordersMap[row.MaHoaDon].items.push({
+          id: row.MaSanPham,
+          name: row.TenSanPham,
+          quantity: row.SoLuong,
+          price: row.GiaSanPham,
+          image: row.HinhAnh,
+        });
+      }
+    });
+
+    // Trả về mảng các hóa đơn
+    res.json(Object.values(ordersMap));
   });
 };
+
 
 // 4. Lấy chi tiết hóa đơn (JOIN với tbl_ChiTietHoaDon)
 exports.getOrderDetails = (req, res) => {
@@ -189,35 +252,32 @@ exports.checkUserHasPurchased = (req, res) => {
 //
 // Lấy tất cả sản phẩm đã mua của user
 exports.getPurchasedProducts = (req, res) => {
-  const { userId } = req.params;
-
-  if (!userId) {
-    return res.status(400).json({ message: "Thiếu userId" });
-  }
+  const userId = req.params.userId;
 
   const sql = `
-    SELECT 
-  p.MaSanPham AS id,
-  p.TenSanPham AS name,
-  p.Gia AS price,
-  p.HinhAnh AS image
-FROM tbl_chitiethoadon c
-JOIN tbl_hoadon h ON c.MaHoaDon = h.MaHoaDon
-JOIN tbl_sanpham p ON c.MaSanPham = p.MaSanPham
-WHERE h.UserId = 12
-GROUP BY p.MaSanPham
-ORDER BY MAX(h.MaHoaDon) DESC;
+  SELECT DISTINCT 
+    sp.MaSanPham AS id, 
+    sp.TenSanPham AS name, 
+    sp.HinhAnh AS image, 
+    sp.Gia AS price,
+    CASE WHEN dg.SanPhamID IS NOT NULL THEN 1 ELSE 0 END AS alreadyReviewed
+  FROM tbl_HoaDon hd
+  JOIN tbl_ChiTietHoaDon ct ON hd.MaHoaDon = ct.MaHoaDon
+  JOIN tbl_SanPham sp ON ct.MaSanPham = sp.MaSanPham
+  LEFT JOIN DanhGia dg ON dg.UserID = hd.UserId AND dg.SanPhamID = sp.MaSanPham
+  WHERE hd.UserId = ? AND hd.TrangThai = 1
+`;
 
-  `; // ✅ đóng chuỗi SQL tại đây
 
   db.query(sql, [userId], (err, results) => {
     if (err) {
-      console.error("❌ SQL Error (getPurchasedProducts):", err.sqlMessage);
+      console.error("❌ Lỗi truy vấn getPurchasedProducts:", err);
       return res.status(500).json({ error: err.message });
     }
     res.json(results);
   });
 };
+
 
 
 //

@@ -10,48 +10,53 @@ export default function AccountScreen() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const storedUser = await AsyncStorage.getItem("user");
-        if (storedUser) {
-          const userData = JSON.parse(storedUser);
-          console.log("📥 Dữ liệu user:", userData); // kiểm tra
-          setUser(userData);
-        } else {
-          console.log("⚠️ Không tìm thấy user trong AsyncStorage");
-        }
+        const storedUser = await AsyncStorage.getItem('user');
+        if (storedUser) setUser(JSON.parse(storedUser));
       } catch (err) {
-        console.log("❌ Lỗi khi load user:", err);
+        console.log('❌ Lỗi khi load user:', err);
       }
     };
     loadUser();
   }, []);
 
-  if (!user) return <Text style={styles.loading}>Đang tải thông tin người dùng...</Text>;
+  if (!user)
+    return <Text style={styles.loading}>Đang tải thông tin người dùng...</Text>;
 
   return (
-  <View style={styles.container}>
-    <Text style={styles.title}>👤 Thông tin tài khoản</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>👤 Thông tin tài khoản</Text>
 
-    <Text style={styles.label}>
-      Tên đăng nhập: <Text style={{ fontWeight: 'bold' }}>{user.username}</Text>
-    </Text>
-
-    <Text style={styles.label}>
-      Email: <Text style={{ fontWeight: 'bold' }}>{user.email}</Text>
-    </Text>
-
-    {user.name && (
       <Text style={styles.label}>
-        Họ tên: <Text style={{ fontWeight: 'bold' }}>{user.name}</Text>
+        Tên đăng nhập: <Text style={styles.bold}>{user.username}</Text>
       </Text>
-    )}
+      <Text style={styles.label}>
+        Email: <Text style={styles.bold}>{user.email}</Text>
+      </Text>
 
-    <Button
-      title="✏️ Chỉnh sửa thông tin"
-      onPress={() => router.push('/edit-account')}
-    />
-  </View>
-);
+      {user.name && (
+        <Text style={styles.label}>
+          Họ tên: <Text style={styles.bold}>{user.name}</Text>
+        </Text>
+      )}
 
+      {user.SoDienThoai && (
+        <Text style={styles.label}>
+          SĐT: <Text style={styles.bold}>{user.SoDienThoai}</Text>
+        </Text>
+      )}
+
+      {user.DiaChi && (
+        <Text style={styles.label}>
+          Địa chỉ: <Text style={styles.bold}>{user.DiaChi}</Text>
+        </Text>
+      )}
+
+      <Button
+        title="✏️ Chỉnh sửa thông tin"
+        onPress={() => router.push('/edit-account')}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -59,4 +64,5 @@ const styles = StyleSheet.create({
   loading: { marginTop: 50, textAlign: 'center', fontSize: 16 },
   title: { fontSize: 20, fontWeight: 'bold', marginBottom: 20 },
   label: { fontSize: 16, marginBottom: 10 },
+  bold: { fontWeight: 'bold' },
 });

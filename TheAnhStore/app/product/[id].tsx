@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { useCart } from '../../context/CartContext';
 import { API_BASE, fetchProductById } from '../../utils/api';
+import SimilarProducts from '../../components/SimilarProducts';
+import  flashSaleProducts  from '../../data/products'; // dữ liệu tĩnh giống flash sale
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams();
@@ -104,6 +106,15 @@ export default function ProductDetail() {
     Đây là sự lựa chọn lý tưởng cho học sinh, sinh viên, dân văn phòng và game thủ cần laptop cấu hình mạnh, thiết kế đẹp, giá cả hợp lý.
   </Text>
 </View>
+
+      {/* Sản phẩm tương tự */}
+      <SimilarProducts
+  products={flashSaleProducts.filter(p => p.id !== product.id)} // loại trừ chính sản phẩm
+  onPressItem={(item) => {
+    // chuyển sang chi tiết sản phẩm khác
+    // nếu dùng expo-router:
+  }}
+/>
 
 
       <Button

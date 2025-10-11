@@ -10,7 +10,7 @@ export default function UserScreen() {
 
   return (
     <ScrollView style={styles.container}>
-      <GoBackHeader title="" backTo="/index" />
+      <GoBackHeader title="" backTo="" />
 
       <TouchableOpacity style={styles.header} onPress={() => router.push('/auth/login')}>
         <Text style={styles.headerText}>{t("login_register")}</Text>

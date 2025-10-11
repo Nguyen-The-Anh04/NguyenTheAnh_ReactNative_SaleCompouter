@@ -1464,3 +1464,74 @@ SELECT MaLoaiHang, COUNT(*) AS SoLuongSanPham
 FROM tbl_SanPham
 GROUP BY MaLoaiHang;
 
+ALTER TABLE tbl_taikhoan
+ADD DiaChi NVARCHAR(255);
+
+UPDATE tbl_taikhoan SET DiaChi = N'123 Lý Thường Kiệt, Q.10, TP.HCM' WHERE MaTaiKhoan = 1;
+UPDATE tbl_taikhoan SET DiaChi = N'45 Nguyễn Huệ, Q.1, TP.HCM' WHERE MaTaiKhoan = 2;
+UPDATE tbl_taikhoan SET DiaChi = N'89 Trần Hưng Đạo, TP.Hà Nội' WHERE MaTaiKhoan = 10;
+UPDATE tbl_taikhoan SET DiaChi = N'22 Hai Bà Trưng, TP.Đà Nẵng' WHERE MaTaiKhoan = 11;
+UPDATE tbl_taikhoan SET DiaChi = N'55 Nguyễn Văn Cừ, TP.Cần Thơ' WHERE MaTaiKhoan = 12;
+UPDATE tbl_taikhoan SET DiaChi = N'99 Lê Lợi, TP.Huế' WHERE MaTaiKhoan = 13;
+UPDATE tbl_taikhoan SET DiaChi = N'17 Nguyễn Thị Minh Khai, TP.HCM' WHERE MaTaiKhoan = 14;
+UPDATE tbl_taikhoan SET DiaChi = N'203 Phan Chu Trinh, TP.Đà Lạt' WHERE MaTaiKhoan = 15;
+
+ALTER TABLE tbl_taikhoan
+ADD SoDienThoai VARCHAR(15);
+
+UPDATE tbl_taikhoan SET SoDienThoai = '0909123456' WHERE MaTaiKhoan = 1;
+UPDATE tbl_taikhoan SET SoDienThoai = '0912345678' WHERE MaTaiKhoan = 2;
+UPDATE tbl_taikhoan SET SoDienThoai = '0987654321' WHERE MaTaiKhoan = 10;
+UPDATE tbl_taikhoan SET SoDienThoai = '0971234567' WHERE MaTaiKhoan = 11;
+UPDATE tbl_taikhoan SET SoDienThoai = '0967890123' WHERE MaTaiKhoan = 12;
+UPDATE tbl_taikhoan SET SoDienThoai = '0934567890' WHERE MaTaiKhoan = 13;
+UPDATE tbl_taikhoan SET SoDienThoai = '0923456789' WHERE MaTaiKhoan = 14;
+UPDATE tbl_taikhoan SET SoDienThoai = '0911222333' WHERE MaTaiKhoan = 15;
+
+ALTER TABLE tbl_taikhoan
+ADD HoTen NVARCHAR(100);
+
+-- 1. Thêm cột họ tên
+ALTER TABLE tbl_taikhoan
+ADD HoTen NVARCHAR(100);
+
+-- 2. Cập nhật họ tên và địa chỉ theo email (dựa trên dữ liệu bạn cung cấp)
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Đức Admin', DiaChi = N'123 Lý Thường Kiệt, Q.10, TP.HCM'
+WHERE MaTaiKhoan = 1;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Đức User', DiaChi = N'45 Nguyễn Huệ, Q.1, TP.HCM'
+WHERE MaTaiKhoan = 2;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Anh Nguyễn', DiaChi = N'89 Trần Hưng Đạo, TP.Hà Nội'
+WHERE MaTaiKhoan = 10;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Duy Trần', DiaChi = N'22 Hai Bà Trưng, TP.Đà Nẵng'
+WHERE MaTaiKhoan = 11;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Luyện Phạm', DiaChi = N'55 Nguyễn Văn Cừ, TP.Cần Thơ'
+WHERE MaTaiKhoan = 12;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Bình Lê', DiaChi = N'99 Lê Lợi, TP.Huế'
+WHERE MaTaiKhoan = 13;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Hùng Nguyễn', DiaChi = N'17 Nguyễn Thị Minh Khai, TP.HCM'
+WHERE MaTaiKhoan = 14;
+
+UPDATE tbl_taikhoan
+SET HoTen = N'Hồng Phạm', DiaChi = N'203 Phan Chu Trinh, TP.Đà Lạt'
+WHERE MaTaiKhoan = 15;
+
+DESC tbl_SanPham;
+DESCRIBE tbl_HoaDon;
+DESCRIBE DanhGia;
+desc tbl_taikhoan;
+
+SHOW TABLES;

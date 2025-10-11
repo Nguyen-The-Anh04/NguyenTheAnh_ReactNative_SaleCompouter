@@ -1,4 +1,4 @@
-// components/BannerSlider.tsx (phiên bản rút gọn)
+// components/BannerSlider.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import { Dimensions, Image, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -19,8 +19,7 @@ export default function BannerSlider() {
   useEffect(() => {
     const autoScroll = setInterval(() => {
       const nextIndex = (currentIndex + 1) % banners.length;
-      // scroll theo một khoảng đủ để hiển thị banner tiếp theo
-      scrollRef.current?.scrollTo({ x: nextIndex * 500, animated: true });
+      scrollRef.current?.scrollTo({ x: nextIndex * width, animated: true });
       setCurrentIndex(nextIndex);
     }, 3000);
 
@@ -35,30 +34,55 @@ export default function BannerSlider() {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         scrollEnabled={false}
-        contentContainerStyle={styles.scrollContent}
       >
         {banners.map((image, index) => (
           <Image key={index} source={image} style={styles.banner} resizeMode="cover" />
         ))}
       </ScrollView>
+
+      <View style={styles.indicatorContainer}>
+        {banners.map((_, index) => (
+          <View
+            key={index}
+            style={[
+              styles.indicator,
+              currentIndex === index && styles.activeIndicator,
+            ]}
+          />
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 0, // sát header nếu bạn muốn
-    marginHorizontal: 10,
-    height: 200,
+    marginTop: 10,
+    height: 180,
     borderRadius: 8,
     overflow: 'hidden',
-  },
-  scrollContent: {
-    alignItems: 'center',
+    marginHorizontal: 10,
   },
   banner: {
-    width: 1000,       // cố định 500px
-    height: 300,        // hoặc 200 để khớp với container height
-    borderRadius: 5,
+    width: width,
+    height: 180,
+  },
+  indicatorContainer: {
+    position: 'absolute',
+    bottom: 10,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  indicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#ccc',
+    marginHorizontal: 4,
+  },
+  activeIndicator: {
+    backgroundColor: '#007AFF',
   },
 });

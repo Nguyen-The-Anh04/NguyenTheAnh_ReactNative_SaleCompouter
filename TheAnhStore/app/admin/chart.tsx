@@ -145,7 +145,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { PieChart, BarChart } from "react-native-chart-kit";
-import { API_ORDER_URL } from "../../utils/config";
+import { API_BASE_URL } from "../../utils/config";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -168,7 +168,7 @@ export default function ChartScreen() {
     const fetchData = async () => {
       try {
         // 📊 Thống kê sản phẩm bán chạy
-        const res1 = await fetch(`${API_ORDER_URL}/api/thongke/sanpham-banchay`);
+        const res1 = await fetch(`${API_BASE_URL}/api/thongke/sanpham-banchay`);
         const data1 = await res1.json();
 
         const colors = ["#FFD700", "#36A2EB", "#FF6384", "#4CAF50", "#FF9800"];
@@ -182,7 +182,7 @@ export default function ChartScreen() {
 
         // 📊 Thống kê doanh thu theo tháng
         const year = new Date().getFullYear();
-        const res2 = await fetch(`${API_ORDER_URL}/api/thongke/doanhthu-thang?year=${year}`);
+        const res2 = await fetch(`${API_BASE_URL}/api/thongke/doanhthu-thang?year=${year}`);
         const data2 = await res2.json();
 
         setMonthlyRevenue({

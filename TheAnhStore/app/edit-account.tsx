@@ -12,192 +12,126 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { API_ORDER_URL } from '../utils/config'; // ✅ Đảm bảo đúng đường dẫn
+import { API_BASE } from '../utils/api';
 
 interface User {
   id: number;
-  username: string;
-  email: string;
-  name?: string;
+  TenTaiKhoan: string;
+  Email: string;
+  HoTen?: string;
+  LoaiTaiKhoanID: number;
+  SoDienThoai?: string;
+  DiaChi?: string;
 }
 
 export default function EditAccountScreen() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [TenTaiKhoan, setTenTaiKhoan] = useState('');
+  const [Email, setEmail] = useState('');
+  const [HoTen, setHoTen] = useState('');
+  const [SoDienThoai, setSoDienThoai] = useState('');
+  const [DiaChi, setDiaChi] = useState('');
 
   useEffect(() => {
     const loadUser = async () => {
       try {
         const storedUser = await AsyncStorage.getItem('user');
         if (storedUser) {
-          const parsedUser = JSON.parse(storedUser);
-          setUser(parsedUser);
-          setUsername(parsedUser.username || '');
-          setEmail(parsedUser.email || '');
-          setName(parsedUser.name || '');
+          const parsed = JSON.parse(storedUser);
+          setUser(parsed);
+          setTenTaiKhoan(parsed.TenTaiKhoan || '');
+          setEmail(parsed.Email || '');
+          setHoTen(parsed.HoTen || '');
+          setSoDienThoai(parsed.SoDienThoai || '');
+          setDiaChi(parsed.DiaChi || '');
         }
-      } catch (err) {
+      } catch {
         Alert.alert('❌ Lỗi', 'Không thể tải thông tin người dùng');
       }
     };
-
     loadUser();
   }, []);
 
   const handleSave = async () => {
     if (!user) return;
 
-    if (password && password !== confirmPassword) {
-      Alert.alert('❌ Lỗi', 'Mật khẩu xác nhận không khớp');
-      return;
-    }
-
     try {
-      const bodyData: any = {
-        TenTaiKhoan: username,
-        Email: email,
-        name: name,
+      const body = {
+        TenTaiKhoan,
+        Email,
+        HoTen,
+        LoaiTaiKhoanID: user.LoaiTaiKhoanID,
+        SoDienThoai,
+        DiaChi,
       };
 
-      if (password) {
-        bodyData.MatKhau = password; // 🔁 Tên field phải đúng với backend
-      }
-
-      const response = await fetch(`${API_ORDER_URL}/api/users/${user.id}`, {
+      const res = await fetch(`${API_BASE}/api/taikhoan/${user.id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(bodyData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
       });
 
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.message || 'Cập nhật thất bại');
-      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Cập nhật thất bại');
 
-      const updatedUser = {
-        ...user,
-        username,
-        email,
-        name,
-      };
-
+      const updatedUser = { ...user, ...body };
       await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
-      Alert.alert('✅ Thành công', 'Cập nhật thông tin thành công');
-      router.replace('/account'); // 🔙 Quay về trang tài khoản
-    } catch (err: unknown) {
-      const message = (err as Error).message || 'Có lỗi xảy ra';
-      Alert.alert('❌ Lỗi', message);
+
+      Alert.alert('✅ Thành công', 'Thông tin đã được cập nhật!');
+      router.replace('/account');
+    } catch (err: any) {
+      Alert.alert('❌ Lỗi', err.message || 'Có lỗi xảy ra');
     }
   };
 
-  if (!user) {
+  if (!user)
     return (
       <View style={styles.center}>
         <Text>Đang tải thông tin người dùng...</Text>
       </View>
     );
-  }
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* 🔙 Icon quay lại */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/account')}>
           <Ionicons name="arrow-back" size={28} color="black" />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Chỉnh sửa tài khoản</Text>
+        <Text style={styles.headerText}>Chỉnh sửa thông tin</Text>
       </View>
 
-      {/* Tên đăng nhập */}
       <Text style={styles.label}>Tên đăng nhập</Text>
-      <TextInput
-        value={username}
-        onChangeText={setUsername}
-        style={styles.input}
-        placeholder="Nhập tên đăng nhập"
-      />
+      <TextInput value={TenTaiKhoan} onChangeText={setTenTaiKhoan} style={styles.input} />
 
-      {/* Email */}
       <Text style={styles.label}>Email</Text>
-      <TextInput
-        value={email}
-        onChangeText={setEmail}
-        style={styles.input}
-        keyboardType="email-address"
-        placeholder="Nhập email"
-      />
+      <TextInput value={Email} onChangeText={setEmail} style={styles.input} />
 
-      {/* Họ tên */}
       <Text style={styles.label}>Họ tên</Text>
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        style={styles.input}
-        placeholder="Nhập họ tên"
-      />
+      <TextInput value={HoTen} onChangeText={setHoTen} style={styles.input} />
 
-      {/* Mật khẩu mới */}
-      <Text style={styles.label}>Mật khẩu mới</Text>
-      <TextInput
-        value={password}
-        onChangeText={setPassword}
-        style={styles.input}
-        placeholder="Nhập mật khẩu mới"
-        secureTextEntry
-      />
+      <Text style={styles.label}>Số điện thoại</Text>
+      <TextInput value={SoDienThoai} onChangeText={setSoDienThoai} style={styles.input} keyboardType="phone-pad" />
 
-      {/* Xác nhận mật khẩu */}
-      <Text style={styles.label}>Xác nhận mật khẩu</Text>
-      <TextInput
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-        style={styles.input}
-        placeholder="Nhập lại mật khẩu"
-        secureTextEntry
-      />
+      <Text style={styles.label}>Địa chỉ</Text>
+      <TextInput value={DiaChi} onChangeText={setDiaChi} style={styles.input} />
 
-      {/* Nút lưu */}
+      <TouchableOpacity style={styles.passwordButton} onPress={() => router.push('/change-password')}>
+        <Text style={styles.passwordButtonText}>🔐 Đổi mật khẩu</Text>
+      </TouchableOpacity>
+
       <Button title="💾 Lưu thay đổi" onPress={handleSave} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  headerText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginLeft: 12,
-  },
-  label: {
-    marginBottom: 6,
-    fontSize: 14,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 6,
-    padding: 10,
-    marginBottom: 16,
-  },
+  container: { padding: 20, paddingBottom: 40 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
+  headerText: { fontSize: 20, fontWeight: 'bold', marginLeft: 12 },
+  label: { fontSize: 14, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 6, padding: 10, marginBottom: 14 },
+  passwordButton: { marginVertical: 20, alignItems: 'center' },
+  passwordButtonText: { color: '#007bff', fontWeight: 'bold', fontSize: 16 },
 });

@@ -2,7 +2,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'reac
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { API_BASE } from '../../utils/api'; // API_BASE = http://192.168.x.x:3000
+import { API_BASE } from '../../utils/api'; // ví dụ: http://192.168.x.x:3000
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
@@ -27,22 +27,26 @@ export default function LoginScreen() {
         return;
       }
 
-      // ✅ Lưu user vào bộ nhớ cục bộ
-      await AsyncStorage.setItem('user', JSON.stringify(data.user));
+      const user = data.user;
 
-      // ✅ Lưu riêng userId để các màn khác dùng (ReviewScreen, Orders...)
-      if (data.user?.id) {
-        await AsyncStorage.setItem('userId', data.user.id.toString());
-        console.log("📌 Đã lưu userId:", data.user.id);
+      // ✅ Lưu toàn bộ thông tin user (có họ tên, địa chỉ, sđt, email...)
+      await AsyncStorage.setItem('user', JSON.stringify(user));
+
+      // ✅ Lưu riêng userId cho các chức năng khác
+      if (user?.id) {
+        await AsyncStorage.setItem('userId', user.id.toString());
+        console.log("📌 Đã lưu userId:", user.id);
       } else {
         console.warn("⚠️ Không tìm thấy user.id trong response");
       }
 
-      // ✅ Điều hướng dựa vào loại tài khoản
-      if (data.user.loaiTaiKhoan === 1) {
-        router.replace('/admin/dashboard'); // Admin
+      Alert.alert('🎉 Đăng nhập thành công!');
+
+      // ✅ Điều hướng theo loại tài khoản
+      if (user.loaiTaiKhoan === 1) {
+        router.replace('/admin/dashboard');
       } else {
-        router.replace('/'); // Trang chính của user
+        router.replace('/');
       }
 
     } catch (err) {
@@ -95,15 +99,16 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   button: {
-    backgroundColor: '#75c8ff',
+    backgroundColor: '#4f46e5',
     padding: 15,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   buttonText: {
     textAlign: 'center',
     color: '#fff',
     fontWeight: 'bold',
+    fontSize: 16,
   },
-  footerText: { marginTop: 20, textAlign: 'center' },
-  linkText: { color: 'blue' },
+  footerText: { marginTop: 20, textAlign: 'center', color: '#555' },
+  linkText: { color: '#3b82f6', fontWeight: '500' },
 });

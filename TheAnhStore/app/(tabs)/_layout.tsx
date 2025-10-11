@@ -53,6 +53,15 @@ export default function TabLayout() {
   }}
 />
 <Tabs.Screen
+  name="assistant"
+  options={{
+    title: "Trợ lý",
+    tabBarIcon: ({ color, size }) => (
+      <Ionicons name="chatbubbles-outline" color={color} size={size} />
+    ),
+  }}
+/>
+<Tabs.Screen
   name="notifications"
   options={{
     title: "Thông báo",
@@ -61,6 +70,8 @@ export default function TabLayout() {
     ),
   }}
 />
+
+
 
 <Tabs.Screen
   name="user"

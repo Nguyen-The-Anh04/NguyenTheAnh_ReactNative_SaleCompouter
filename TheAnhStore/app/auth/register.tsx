@@ -1,96 +1,87 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { API_BASE } from '../../utils/api'; // Đổi lại đường dẫn đúng nếu khác
+import { API_BASE } from '../../utils/api'; // ví dụ: http://192.168.x.x:3000
 
 export default function RegisterScreen() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const router = useRouter();
+  const [TenTaiKhoan, setTenTaiKhoan] = useState('');
+  const [MatKhau, setMatKhau] = useState('');
+  const [XacNhanMatKhau, setXacNhanMatKhau] = useState('');
+  const [Email, setEmail] = useState('');
+  const [HoTen, setHoTen] = useState('');
+  const [DiaChi, setDiaChi] = useState('');
 
   const handleRegister = async () => {
-    // Kiểm tra đầu vào
-    if (!name || !email || !password) {
-      Alert.alert('❌ Vui lòng điền đầy đủ thông tin');
+    if (!TenTaiKhoan || !MatKhau || !XacNhanMatKhau || !Email || !HoTen) {
+      Alert.alert('❌ Vui lòng nhập đầy đủ thông tin');
+      return;
+    }
+
+    if (MatKhau !== XacNhanMatKhau) {
+      Alert.alert('❌ Mật khẩu xác nhận không khớp');
       return;
     }
 
     try {
-      const response = await fetch(`${API_BASE}/api/taikhoan`, {
+      const body = {
+        TenTaiKhoan,
+        MatKhau,
+        Email,
+        HoTen,
+        DiaChi,
+        LoaiTaiKhoanID: 2, // user thường
+      };
+
+      const res = await fetch(`${API_BASE}/api/taikhoan/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          LoaiTaiKhoanID: 2,        // 2 = người dùng
-          TenTaiKhoan: email,       // Dùng email làm tên tài khoản
-          Matkhau: password,
-          Email: email,
-          name: name                // Họ tên truyền xuống để lưu vào ChiTietTaiKhoan
-        }),
+        body: JSON.stringify(body),
       });
 
-      const data = await response.json();
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Đăng ký thất bại');
 
-      if (response.ok) {
-  // ✅ Lưu userId vào AsyncStorage để dùng khi tạo đơn hàng
-  await AsyncStorage.setItem('userId', data.user.id.toString());
-
-  Alert.alert('🎉 Đăng ký thành công!');
-  router.push('/auth/login');
-}
-
-       else {
-        Alert.alert(data.message || 'Đăng ký thất bại!');
-      }
-    } catch (err) {
-      console.error('❌ Lỗi đăng ký:', err);
-      Alert.alert('Không thể kết nối đến máy chủ');
+      Alert.alert('✅ Thành công', 'Tài khoản đã được tạo!');
+      router.replace('/auth/login');
+    } catch (err: any) {
+      Alert.alert('❌ Lỗi', err.message || 'Không thể kết nối đến máy chủ');
     }
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Đăng ký</Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Đăng ký tài khoản</Text>
 
+      <TextInput style={styles.input} placeholder="Tên đăng nhập" value={TenTaiKhoan} onChangeText={setTenTaiKhoan} />
+      <TextInput style={styles.input} placeholder="Mật khẩu" secureTextEntry value={MatKhau} onChangeText={setMatKhau} />
       <TextInput
         style={styles.input}
-        placeholder="Họ và tên"
-        value={name}
-        onChangeText={setName}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Mật khẩu"
+        placeholder="Xác nhận mật khẩu"
         secureTextEntry
-        value={password}
-        onChangeText={setPassword}
+        value={XacNhanMatKhau}
+        onChangeText={setXacNhanMatKhau}
       />
+      <TextInput style={styles.input} placeholder="Email" value={Email} onChangeText={setEmail} keyboardType="email-address" />
+      <TextInput style={styles.input} placeholder="Họ và tên" value={HoTen} onChangeText={setHoTen} />
+      <TextInput style={styles.input} placeholder="Địa chỉ" value={DiaChi} onChangeText={setDiaChi} />
 
       <TouchableOpacity style={styles.button} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Tiếp tục</Text>
+        <Text style={styles.buttonText}>Đăng ký</Text>
       </TouchableOpacity>
 
       <Text style={styles.footerText}>
         Đã có tài khoản?{' '}
-        <Text style={{ color: 'blue' }} onPress={() => router.push('/auth/login')}>
+        <Text style={styles.linkText} onPress={() => router.push('/auth/login')}>
           Đăng nhập
         </Text>
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
+  container: { padding: 20, backgroundColor: '#fff', flexGrow: 1 },
   title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
   input: {
     borderWidth: 1,
@@ -100,14 +91,11 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   button: {
-    backgroundColor: '#95aeff',
+    backgroundColor: '#4da6ff',
     padding: 15,
     borderRadius: 6,
   },
-  buttonText: {
-    textAlign: 'center',
-    color: '#fff',
-    fontWeight: 'bold',
-  },
+  buttonText: { color: '#fff', textAlign: 'center', fontWeight: 'bold' },
   footerText: { marginTop: 20, textAlign: 'center' },
+  linkText: { color: 'blue' },
 });

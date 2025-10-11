@@ -1,37 +1,39 @@
 // controllers/taiKhoanController.js
 const db = require('../models/db');
 
-// Lấy tất cả tài khoản
+// 🟢 LẤY TẤT CẢ TÀI KHOẢN
 exports.getAll = (req, res) => {
   const sql = `
     SELECT 
-      t.MaTaiKhoan AS id,
-      t.TenTaiKhoan AS username,
-      t.Email,
-      t.LoaiTaiKhoanID AS role,
-      c.HoTen AS name
-    FROM tbl_TaiKhoan t
-    LEFT JOIN ChiTietTaiKhoan c ON t.MaTaiKhoan = c.MaTaiKhoan
+      MaTaiKhoan AS id,
+      TenTaiKhoan AS username,
+      Email,
+      LoaiTaiKhoanID AS role,
+      HoTen AS name,
+      DiaChi,
+      SoDienThoai
+    FROM tbl_TaiKhoan
   `;
   db.query(sql, (err, results) => {
-    if (err) return res.status(500).json({ message: 'Lỗi lấy tài khoản', error: err });
+    if (err) return res.status(500).json({ message: 'Lỗi lấy danh sách tài khoản', error: err });
     res.json(results);
   });
 };
 
-// Lấy tài khoản theo ID
+// 🟢 LẤY THEO ID
 exports.getById = (req, res) => {
   const id = req.params.id;
   const sql = `
     SELECT 
-      t.MaTaiKhoan AS id,
-      t.TenTaiKhoan AS username,
-      t.Email,
-      t.LoaiTaiKhoanID AS role,
-      c.HoTen AS name
-    FROM tbl_TaiKhoan t
-    LEFT JOIN ChiTietTaiKhoan c ON t.MaTaiKhoan = c.MaTaiKhoan
-    WHERE t.MaTaiKhoan = ?
+      MaTaiKhoan AS id,
+      TenTaiKhoan AS username,
+      Email,
+      LoaiTaiKhoanID AS role,
+      HoTen AS name,
+      DiaChi,
+      SoDienThoai
+    FROM tbl_TaiKhoan
+    WHERE MaTaiKhoan = ?
   `;
   db.query(sql, [id], (err, results) => {
     if (err) return res.status(500).json({ message: 'Lỗi truy vấn', error: err });
@@ -40,103 +42,128 @@ exports.getById = (req, res) => {
   });
 };
 
-// Đăng ký tài khoản mới
+// 🟢 ĐĂNG KÝ
 exports.register = (req, res) => {
-  const { TenTaiKhoan, Matkhau, Email, LoaiTaiKhoanID = 2, name } = req.body;
+  const { TenTaiKhoan, Matkhau, Email, LoaiTaiKhoanID = 2, HoTen, DiaChi, SoDienThoai } = req.body;
 
-  // Kiểm tra tài khoản đã tồn tại chưa
+  // Kiểm tra trùng
   const checkSql = 'SELECT * FROM tbl_TaiKhoan WHERE TenTaiKhoan = ? OR Email = ?';
   db.query(checkSql, [TenTaiKhoan, Email], (err, existing) => {
-    if (err) return res.status(500).json({ message: 'Lỗi kiểm tra tồn tại', error: err });
+    if (err) return res.status(500).json({ message: 'Lỗi kiểm tra tài khoản', error: err });
     if (existing.length > 0) return res.status(409).json({ message: 'Tên tài khoản hoặc email đã tồn tại' });
 
     // Thêm tài khoản
-    const insertSql = 'INSERT INTO tbl_TaiKhoan (LoaiTaiKhoanID, TenTaiKhoan, Matkhau, Email) VALUES (?, ?, ?, ?)';
-    db.query(insertSql, [LoaiTaiKhoanID, TenTaiKhoan, Matkhau, Email], (err2, result) => {
+    const insertSql = `
+      INSERT INTO tbl_TaiKhoan (LoaiTaiKhoanID, TenTaiKhoan, Matkhau, Email, HoTen, DiaChi, SoDienThoai)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+    db.query(insertSql, [LoaiTaiKhoanID, TenTaiKhoan, Matkhau, Email, HoTen || '', DiaChi || '', SoDienThoai || ''], (err2, result) => {
       if (err2) return res.status(500).json({ message: 'Lỗi thêm tài khoản', error: err2 });
 
-      const userId = result.insertId; // 👉 Đây là UserId dùng để lưu vào hóa đơn
-
-      // Thêm thông tin chi tiết
-      const detailSql = 'INSERT INTO ChiTietTaiKhoan (MaTaiKhoan, HoTen) VALUES (?, ?)';
-      db.query(detailSql, [userId, name || ''], (err3) => {
-        if (err3) return res.status(500).json({ message: 'Lỗi lưu thông tin chi tiết', error: err3 });
-
-        return res.status(201).json({
-          message: 'Đăng ký thành công',
-          user: {
-            id: userId,
-            username: TenTaiKhoan,
-            email: Email,
-            role: LoaiTaiKhoanID,
-            name,
-          }
-        });
+      res.status(201).json({
+        message: 'Đăng ký thành công',
+        user: {
+          id: result.insertId,
+          username: TenTaiKhoan,
+          email: Email,
+          role: LoaiTaiKhoanID,
+          name: HoTen,
+          diaChi: DiaChi,
+          soDienThoai: SoDienThoai
+        }
       });
     });
   });
 };
 
-// Đăng nhập
+// 🟢 ĐĂNG NHẬP
 exports.login = (req, res) => {
   const { TenTaiKhoan, Matkhau } = req.query;
 
-  const sql = 'SELECT * FROM tbl_TaiKhoan WHERE TenTaiKhoan = ? AND Matkhau = ?';
-  db.query(sql, [TenTaiKhoan, Matkhau], (err, results) => {
+  const sql = `
+    SELECT 
+      MaTaiKhoan, TenTaiKhoan, Email, LoaiTaiKhoanID, HoTen, DiaChi, SoDienThoai
+    FROM tbl_TaiKhoan
+    WHERE (TenTaiKhoan = ? OR Email = ?) AND Matkhau = ?
+  `;
+  db.query(sql, [TenTaiKhoan, TenTaiKhoan, Matkhau], (err, results) => {
     if (err) return res.status(500).json({ message: 'Lỗi đăng nhập', error: err });
+    if (results.length === 0) return res.status(401).json({ message: 'Sai tài khoản hoặc mật khẩu' });
 
-    if (results.length === 0) {
-      return res.status(401).json({ message: 'Sai tài khoản hoặc mật khẩu' });
-    }
+    const u = results[0];
+    res.json({
+  message: 'Đăng nhập thành công',
+  user: {
+    id: u.MaTaiKhoan,
+    username: u.TenTaiKhoan,
+    email: u.Email,
+    loaiTaiKhoan: u.LoaiTaiKhoanID, // ✅ sửa lại tên này
+    name: u.HoTen,
+    diaChi: u.DiaChi,
+    soDienThoai: u.SoDienThoai
+  }
+});
 
-    const user = results[0];
-    return res.json({
-      message: 'Đăng nhập thành công',
-      user: {
-        id: user.MaTaiKhoan, // dùng làm UserId
-        username: user.TenTaiKhoan,
-        email: user.Email,
-        loaiTaiKhoan: user.LoaiTaiKhoanID
-      }
-    });
   });
 };
 
-// Cập nhật tài khoản
+// 🟢 CẬP NHẬT
 exports.update = (req, res) => {
   const id = req.params.id;
-  const { TenTaiKhoan, Matkhau, Email, LoaiTaiKhoanID, name } = req.body;
+  const { TenTaiKhoan, Matkhau, Email, LoaiTaiKhoanID, HoTen, DiaChi, SoDienThoai } = req.body;
 
-  const sql = `
-    UPDATE tbl_TaiKhoan 
-    SET TenTaiKhoan = ?, Matkhau = ?, Email = ?, LoaiTaiKhoanID = ? 
-    WHERE MaTaiKhoan = ?
-  `;
+  const getSql = 'SELECT * FROM tbl_TaiKhoan WHERE MaTaiKhoan = ?';
+  db.query(getSql, [id], (err, rows) => {
+    if (err) return res.status(500).json({ message: 'Lỗi truy vấn', error: err });
+    if (rows.length === 0) return res.status(404).json({ message: 'Không tìm thấy tài khoản' });
 
-  db.query(sql, [TenTaiKhoan, Matkhau, Email, LoaiTaiKhoanID, id], (err) => {
-    if (err) return res.status(500).json({ message: 'Lỗi cập nhật', error: err });
-
-    const sqlDetail = 'UPDATE ChiTietTaiKhoan SET HoTen = ? WHERE MaTaiKhoan = ?';
-    db.query(sqlDetail, [name, id], (err2) => {
-      if (err2) return res.status(500).json({ message: 'Lỗi cập nhật chi tiết', error: err2 });
-
-      res.json({ message: 'Cập nhật tài khoản thành công' });
+    const current = rows[0];
+    const updateSql = `
+      UPDATE tbl_TaiKhoan
+      SET TenTaiKhoan = ?, Matkhau = ?, Email = ?, LoaiTaiKhoanID = ?, 
+          HoTen = ?, DiaChi = ?, SoDienThoai = ?
+      WHERE MaTaiKhoan = ?
+    `;
+    db.query(updateSql, [
+      TenTaiKhoan || current.TenTaiKhoan,
+      Matkhau || current.Matkhau,
+      Email || current.Email,
+      LoaiTaiKhoanID || current.LoaiTaiKhoanID,
+      HoTen || current.HoTen,
+      DiaChi || current.DiaChi,
+      SoDienThoai || current.SoDienThoai,
+      id
+    ], (err2) => {
+      if (err2) return res.status(500).json({ message: 'Lỗi cập nhật', error: err2 });
+      res.json({ message: '✅ Cập nhật tài khoản thành công' });
     });
   });
 };
 
-// Xoá tài khoản
+// 🟢 XOÁ TÀI KHOẢN
 exports.remove = (req, res) => {
   const id = req.params.id;
+  const sql = 'DELETE FROM tbl_TaiKhoan WHERE MaTaiKhoan = ?';
+  db.query(sql, [id], (err) => {
+    if (err) return res.status(500).json({ message: 'Lỗi xoá tài khoản', error: err });
+    res.json({ message: '🗑️ Xoá tài khoản thành công' });
+  });
+};
 
-  const sqlDetail = 'DELETE FROM ChiTietTaiKhoan WHERE MaTaiKhoan = ?';
-  db.query(sqlDetail, [id], (err1) => {
-    if (err1) return res.status(500).json({ message: 'Lỗi xoá chi tiết', error: err1 });
+// 🟢 ĐỔI MẬT KHẨU
+exports.changePassword = (req, res) => {
+  const { id } = req.params;
+  const { oldPassword, newPassword } = req.body;
 
-    const sql = 'DELETE FROM tbl_TaiKhoan WHERE MaTaiKhoan = ?';
-    db.query(sql, [id], (err2) => {
-      if (err2) return res.status(500).json({ message: 'Lỗi xoá tài khoản', error: err2 });
-      res.json({ message: 'Xoá tài khoản thành công' });
+  const sql = 'SELECT * FROM tbl_TaiKhoan WHERE MaTaiKhoan = ? AND Matkhau = ?';
+  db.query(sql, [id, oldPassword], (err, rows) => {
+    if (err) return res.status(500).json({ message: 'Lỗi kiểm tra mật khẩu', error: err });
+    if (rows.length === 0) return res.status(400).json({ message: 'Mật khẩu cũ không đúng' });
+
+    const updateSql = 'UPDATE tbl_TaiKhoan SET Matkhau = ? WHERE MaTaiKhoan = ?';
+    db.query(updateSql, [newPassword, id], (err2) => {
+      if (err2) return res.status(500).json({ message: 'Lỗi cập nhật mật khẩu', error: err2 });
+      res.json({ message: '🔒 Đổi mật khẩu thành công' });
     });
   });
 };
