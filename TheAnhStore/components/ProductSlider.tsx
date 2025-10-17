@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router'; // ← THÊM DÒNG NÀY
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -8,6 +8,8 @@ type Product = {
   price: number;
   image: any;
   category: string;
+  stock?: number;
+  sold?: number;
 };
 
 type Props = {
@@ -16,7 +18,7 @@ type Props = {
 };
 
 export default function ProductSlider({ title, products }: Props) {
-  const router = useRouter(); // ← THÊM DÒNG NÀY
+  const router = useRouter();
 
   return (
     <View style={styles.container}>
@@ -31,18 +33,28 @@ export default function ProductSlider({ title, products }: Props) {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.card}
-            onPress={() => router.push(`/product/${item.id}`)} // ← ĐIỀU HƯỚNG NÈ
+            onPress={() => router.push(`/product/${item.id}`)}
+            disabled={item.stock === 0} // không cho click nếu hết hàng
           >
             <Image source={item.image} style={styles.image} />
             <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
             <Text style={styles.price}>{item.price.toLocaleString()}₫</Text>
+
+            <View style={styles.stockRow}>
+              <Text style={styles.stockText}>Còn: {item.stock ?? '-'}</Text>
+              <Text style={styles.soldText}>Đã bán: {item.sold ?? 0}</Text>
+            </View>
+
+            {item.stock === 0 && (
+              <Text style={styles.outOfStock}>Hết hàng</Text>
+            )}
           </TouchableOpacity>
         )}
       />
     </View>
   );
-  
 }
+
 const styles = StyleSheet.create({
   container: {
     marginTop: 16,
@@ -53,8 +65,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 12,
     paddingHorizontal: 12,
-    color: '#0a2f5c', // xanh đậm
-    backgroundColor: '#e6f0ff', // nền xanh nhạt
+    color: '#0a2f5c',
+    backgroundColor: '#e6f0ff',
     borderLeftWidth: 4,
     borderLeftColor: '#1e90ff',
   },
@@ -90,5 +102,24 @@ const styles = StyleSheet.create({
     color: '#2196F3',
     fontWeight: '600',
     marginTop: 2,
+  },
+  stockRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  stockText: {
+    fontSize: 12,
+    color: '#666',
+  },
+  soldText: {
+    fontSize: 12,
+    color: 'red',
+  },
+  outOfStock: {
+    marginTop: 4,
+    color: 'red',
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });

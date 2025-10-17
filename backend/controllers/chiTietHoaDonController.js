@@ -30,17 +30,46 @@ exports.getAllChiTiet = (req, res) => {
 };
 
 // Thêm chi tiết hóa đơn
-exports.createChiTiet = (req, res) => {
+// exports.createChiTiet = (req, res) => {
+//   const { MaHoaDon, MaSanPham, SoLuong, TongGia } = req.body;
+//   db.query(
+//     `INSERT INTO tbl_ChiTietHoaDon (MaHoaDon, MaSanPham, SoLuong, TongGia) VALUES (?, ?, ?, ?)`,
+//     [MaHoaDon, MaSanPham, SoLuong, TongGia],
+//     (err, result) => {
+//       if (err) return res.status(500).json({ error: err });
+//       res.status(201).json({ message: 'Thêm chi tiết hóa đơn thành công', MaChiTietHoaDon: result.insertId });
+//     }
+//   );
+// };
+exports.createChiTiet = async (req, res) => {
   const { MaHoaDon, MaSanPham, SoLuong, TongGia } = req.body;
-  db.query(
-    `INSERT INTO tbl_ChiTietHoaDon (MaHoaDon, MaSanPham, SoLuong, TongGia) VALUES (?, ?, ?, ?)`,
-    [MaHoaDon, MaSanPham, SoLuong, TongGia],
-    (err, result) => {
-      if (err) return res.status(500).json({ error: err });
-      res.status(201).json({ message: 'Thêm chi tiết hóa đơn thành công', MaChiTietHoaDon: result.insertId });
-    }
-  );
+
+  try {
+    // 1️⃣ Thêm chi tiết hóa đơn
+    const [result] = await db.query(
+      `INSERT INTO tbl_ChiTietHoaDon (MaHoaDon, MaSanPham, SoLuong, TongGia) VALUES (?, ?, ?, ?)`,
+      [MaHoaDon, MaSanPham, SoLuong, TongGia]
+    );
+
+    // 2️⃣ Cập nhật lại số lượng sản phẩm
+    await db.query(
+      `UPDATE tbl_SanPham 
+       SET SoLuong = SoLuong - ?, DaBan = DaBan + ?
+       WHERE MaSanPham = ?`,
+      [SoLuong, SoLuong, MaSanPham]
+    );
+
+    // 3️⃣ Trả kết quả
+    res.status(201).json({
+      message: 'Thêm chi tiết hóa đơn thành công và cập nhật số lượng sản phẩm',
+      MaChiTietHoaDon: result.insertId
+    });
+  } catch (err) {
+    console.error("❌ Lỗi khi thêm chi tiết hóa đơn:", err);
+    res.status(500).json({ error: err.message });
+  }
 };
+
 
 // Xóa chi tiết hóa đơn
 exports.deleteChiTiet = (req, res) => {

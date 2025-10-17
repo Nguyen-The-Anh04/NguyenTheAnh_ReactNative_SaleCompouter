@@ -327,6 +327,10 @@ CREATE TABLE tbl_SanPham (
 ALTER TABLE tbl_SanPham
 MODIFY COLUMN MoTa VARCHAR(255) NOT NULL;
 ALTER TABLE tbl_SanPham MODIFY COLUMN HinhAnh VARCHAR(500);
+
+ALTER TABLE tbl_SanPham
+ADD COLUMN DaBan INT NOT NULL DEFAULT 0 AFTER SoLuong;
+
 SHOW COLUMNS FROM tbl_SanPham;
 
 select * from tbl_SanPham
@@ -546,6 +550,27 @@ UPDATE tbl_SanPham
 SET HinhAnh = 'img/LAPTOP/Asus_Gaming_ROG_Strix_G713QM-K4113T.jpg'
 WHERE MaSanPham IN (14, 15);
 
+SET SQL_SAFE_UPDATES = 0;
+UPDATE tbl_SanPham
+SET DaBan = 10
+WHERE SoLuong = 120;
+
+UPDATE tbl_SanPham
+SET DaBan = 5
+WHERE SoLuong = 50;
+
+UPDATE tbl_SanPham
+SET DaBan = 10
+WHERE SoLuong = 100;
+
+UPDATE tbl_SanPham
+SET DaBan = 10
+WHERE SoLuong = 120; -- nếu còn những bản ghi 120 chưa cập nhật
+
+UPDATE tbl_SanPham
+SET DaBan = 8
+WHERE SoLuong = 75; 
+SET SQL_SAFE_UPDATES = 1;
 
 -- Thêm một bản ghi vào bảng tbl_HoaDon
 INSERT INTO tbl_HoaDon (MaHoaDon, TongGia, NgayTao, NgayDuyet, TenKhachHang, GioiTinh, DiaChi, SoDienThoai, TrangThai)
@@ -1411,6 +1436,29 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+
+DELIMITER $$
+
+-- Xoá nếu đã tồn tại
+DROP PROCEDURE IF EXISTS ThongKeDoanhThuTheoNgay$$
+
+-- Tạo mới
+CREATE PROCEDURE ThongKeDoanhThuTheoNgay(IN p_Date DATE)
+BEGIN
+    SELECT 
+        DATE(hd.NgayTao) AS Ngay,
+        SUM(COALESCE(ct.TongGia, ct.SoLuong * sp.Gia)) AS TongDoanhThu
+    FROM tbl_HoaDon hd
+    JOIN tbl_ChiTietHoaDon ct ON hd.MaHoaDon = ct.MaHoaDon
+    JOIN tbl_SanPham sp ON sp.MaSanPham = ct.MaSanPham
+    WHERE DATE(hd.NgayTao) = p_Date
+    GROUP BY DATE(hd.NgayTao);
+END$$
+
+DELIMITER ;
+CALL ThongKeDoanhThuTheoNgay('2025-10-16');
+
 CALL ThongKeSanPhamBanChay(5);        -- Top 5 sản phẩm theo số lượng bán
 CALL ThongKeDoanhThuTheoThang(2025);  -- Doanh thu từng tháng của năm 2025
 
@@ -1535,3 +1583,9 @@ DESCRIBE DanhGia;
 desc tbl_taikhoan;
 
 SHOW TABLES;
+
+ALTER TABLE tbl_taikhoan ADD COLUMN TichXu INT DEFAULT 0;
+ALTER TABLE tbl_taikhoan ADD COLUMN SoLanHuyDon INT DEFAULT 0;
+ALTER TABLE tbl_taikhoan ADD COLUMN BiKhoaThanhToan BOOLEAN DEFAULT 0;
+ALTER TABLE tbl_taikhoan ADD COLUMN NgayMoKhoa DATETIME NULL;
+

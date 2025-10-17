@@ -43,6 +43,7 @@ router.get('/order/:id/products', hoaDonController.getProductsByOrder);
 router.get('/:id/details', hoaDonController.getOrderDetails);
 router.put('/:id/status', hoaDonController.updateTrangThai);
 router.put('/:id/payment', hoaDonController.updatePayment);
+router.post("/:id/huy", hoaDonController.cancelHoaDon); // ✅ thêm dòng này
 
 // CRUD hóa đơn
 router.get('/', hoaDonController.getAllHoaDon);

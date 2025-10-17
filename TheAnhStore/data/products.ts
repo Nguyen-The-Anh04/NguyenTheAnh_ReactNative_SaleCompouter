@@ -6,6 +6,8 @@ const products = [
     image: require('../assets/img/GAMING_GEAR/Logitech_G304.jpg'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 25,
+    stock: 120,
   },
   {
     id: 1.1,
@@ -14,6 +16,8 @@ const products = [
     image: require('../assets/img/mouse/chuot3.jpg'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 18,
+    stock: 150,
   },
   {
     id: 1.2,
@@ -22,6 +26,8 @@ const products = [
     image: require('../assets/img/mouse/chuot2.jpg'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 22,
+    stock: 90,
   },
   {
     id: 1.3,
@@ -30,6 +36,8 @@ const products = [
     image: require('../assets/img/mouse/chuotco.png'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 10,
+    stock: 70,
   },
   {
     id: 1.4,
@@ -38,6 +46,8 @@ const products = [
     image: require('../assets/img/mouse/chuotday.png'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 12,
+    stock: 65,
   },
   {
     id: 1.5,
@@ -46,6 +56,8 @@ const products = [
     image: require('../assets/img/GAMING_GEAR/Logitech_G304.jpg'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 9,
+    stock: 80,
   },
   {
     id: 1.6,
@@ -54,6 +66,8 @@ const products = [
     image: require('../assets/img/mouse/chuotgaming.png'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 15,
+    stock: 110,
   },
   {
     id: 1.7,
@@ -62,6 +76,8 @@ const products = [
     image: require('../assets/img/mouse/chuotkoday.png'),
     description: 'Chuột siêu nhạy, thiết kế công thái học',
     category: 'Chuột',
+    sold: 20,
+    stock: 130,
   },
 
   {
@@ -71,6 +87,8 @@ const products = [
     image: require('../assets/img/keyboard/DareU_EK145.jpg'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Bàn phím',
+    sold: 14,
+    stock: 90,
   },
   {
     id: 2.1,
@@ -79,6 +97,8 @@ const products = [
     image: require('../assets/img/keyboard/E-DRA_EK3104.jpg'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Bàn phím',
+    sold: 9,
+    stock: 100,
   },
   {
     id: 2.2,
@@ -87,6 +107,8 @@ const products = [
     image: require('../assets/img/keyboard/banphim1.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Bàn phím',
+    sold: 16,
+    stock: 75,
   },
   {
     id: 2.4,
@@ -95,6 +117,8 @@ const products = [
     image: require('../assets/img/keyboard/banphim2.png'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Bàn phím',
+    sold: 11,
+    stock: 60,
   },
   {
     id: 2.5,
@@ -103,6 +127,8 @@ const products = [
     image: require('../assets/img/keyboard/banphim3.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Bàn phím',
+    sold: 8,
+    stock: 80,
   },
   {
     id: 2.6,
@@ -111,6 +137,8 @@ const products = [
     image: require('../assets/img/keyboard/banphim4.png'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Bàn phím',
+    sold: 10,
+    stock: 95,
   },
   {
     id: 2.7,
@@ -119,6 +147,8 @@ const products = [
     image: require('../assets/img/keyboard/banphim5.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Bàn phím',
+    sold: 13,
+    stock: 85,
   },
   {
     id: 2.8,
@@ -127,6 +157,8 @@ const products = [
     image: require('../assets/img/keyboard/E-DRA_EK3104.jpg'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Bàn phím',
+    sold: 7,
+    stock: 100,
   },
 
   {
@@ -136,6 +168,8 @@ const products = [
     image: require('../assets/img/tainghe/tai1.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Tai nghe',
+    sold: 17,
+    stock: 120,
   },
   {
     id: 3.1,
@@ -144,6 +178,8 @@ const products = [
     image: require('../assets/img/tainghe/tai2.png'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Tai nghe',
+    sold: 10,
+    stock: 90,
   },
   {
     id: 3.2,
@@ -152,6 +188,8 @@ const products = [
     image: require('../assets/img/tainghe/tai3.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Tai nghe',
+    sold: 14,
+    stock: 80,
   },
   {
     id: 3.3,
@@ -160,6 +198,8 @@ const products = [
     image: require('../assets/img/tainghe/tai4.png'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Tai nghe',
+    sold: 12,
+    stock: 75,
   },
   {
     id: 3.4,
@@ -168,6 +208,8 @@ const products = [
     image: require('../assets/img/tainghe/tai5.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Tai nghe',
+    sold: 15,
+    stock: 70,
   },
   {
     id: 3.5,
@@ -176,6 +218,8 @@ const products = [
     image: require('../assets/img/tainghe/tai1.png'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Tai nghe',
+    sold: 11,
+    stock: 100,
   },
   {
     id: 3.6,
@@ -184,6 +228,8 @@ const products = [
     image: require('../assets/img/tainghe/tai2.png'),
     description: 'Âm thanh sống động, đeo êm tai',
     category: 'Tai nghe',
+    sold: 19,
+    stock: 85,
   },
   {
     id: 3.7,
@@ -192,33 +238,39 @@ const products = [
     image: require('../assets/img/tainghe/tai4.png'),
     description: 'Switch siêu nhạy, thiết kế đẹp',
     category: 'Tai nghe',
+    sold: 8,
+    stock: 120,
   },
 
-
-    {
+  {
     id: 4,
     name: 'Laptop Gaming Asus TUF F15',
     price: 21900000,
-    image: require('../assets/img/LAPTOP/Laptop_Acer_Aspire_5_A514_54_540F.jpg'), // thay bằng ảnh thật nếu có
+    image: require('../assets/img/LAPTOP/Laptop_Acer_Aspire_5_A514_54_540F.jpg'),
     description: 'Laptop gaming hiệu năng mạnh, tản nhiệt tốt',
     category: 'Laptop',
+    sold: 9,
+    stock: 25,
   },
   {
     id: 4.1,
     name: 'Laptop Dell Inspiron 15',
     price: 18900000,
-    image: require('../assets/img/LAPTOP/Dell_Latitude_3400_L3400I5SSD.jpg'), // thay bằng ảnh thật nếu có
+    image: require('../assets/img/LAPTOP/Dell_Latitude_3400_L3400I5SSD.jpg'),
     description: 'Laptop học tập và làm việc bền bỉ',
     category: 'Laptop',
+    sold: 12,
+    stock: 30,
   },
-
-    {
+  {
     id: 4.2,
     name: 'Laptop HP Pavilion 14',
     price: 17500000,
     image: require('../assets/img/LAPTOP/Acer_Gaming_Nitro_5_AN515-44-R9JM.jpg'),
     description: 'Thiết kế mỏng nhẹ, pin trâu, phù hợp sinh viên và văn phòng',
     category: 'Laptop',
+    sold: 10,
+    stock: 35,
   },
   {
     id: 4.3,
@@ -227,6 +279,8 @@ const products = [
     image: require('../assets/img/LAPTOP/Lenovo_Gaming_3-15IMH05.png'),
     description: 'Dòng doanh nhân cao cấp, bàn phím gõ cực sướng',
     category: 'Laptop',
+    sold: 6,
+    stock: 20,
   },
   {
     id: 4.4,
@@ -235,6 +289,8 @@ const products = [
     image: require('../assets/img/LAPTOP/Acer_Gaming_Nitro_5_AN515-44-R9JM.jpg'),
     description: 'Laptop gaming quốc dân, cấu hình mạnh mẽ, giá hợp lý',
     category: 'Laptop',
+    sold: 15,
+    stock: 40,
   },
   {
     id: 4.5,
@@ -243,6 +299,8 @@ const products = [
     image: require('../assets/img/LAPTOP/MSI_Gaming_GF65_Thin.png'),
     description: 'Laptop gaming mỏng nhẹ, card rời GTX/RTX hiệu năng cao',
     category: 'Laptop',
+    sold: 11,
+    stock: 25,
   },
   {
     id: 4.6,
@@ -251,6 +309,8 @@ const products = [
     image: require('../assets/img/LAPTOP/LG_Gram_15ZD90N-V.AX56A5.jpg'),
     description: 'Hiệu năng mạnh mẽ, pin lên tới 18h, cực mỏng nhẹ',
     category: 'Laptop',
+    sold: 14,
+    stock: 30,
   },
   {
     id: 4.7,
@@ -259,8 +319,9 @@ const products = [
     image: require('../assets/img/LAPTOP/Dell_Latitude_3400_L3400I5SSD.jpg'),
     description: 'Laptop gaming tản nhiệt tốt, màn hình 144Hz',
     category: 'Laptop',
+    sold: 7,
+    stock: 28,
   },
-
 ];
 
 export default products;

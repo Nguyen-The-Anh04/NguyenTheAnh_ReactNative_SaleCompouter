@@ -15,7 +15,7 @@ import {
 import { useCart } from '../../context/CartContext';
 import { API_BASE, fetchProductById } from '../../utils/api';
 import SimilarProducts from '../../components/SimilarProducts';
-import  flashSaleProducts  from '../../data/products'; // dữ liệu tĩnh giống flash sale
+import flashSaleProducts from '../../data/products';
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams();
@@ -27,17 +27,23 @@ export default function ProductDetail() {
   useEffect(() => {
     fetchProductById(Number(id))
       .then((data) => {
-        // Ảnh chính
         const mainImg = `${API_BASE}/${data.HinhAnh.replace(/^\/+/, '')}`;
         setProduct({
           id: data.MaSanPham,
           name: data.TenSanPham,
           price: parseFloat(data.Gia),
           image: { uri: mainImg },
+          stock: data.SoLuong || 0,
+          sold: data.DaBan || 0,
+          cpu: data.CPU,
+          ram: data.RAM,
+          storage: data.Storage,
+          vga: data.VGA,
+          screen: data.Screen,
+          battery: data.Battery,
         });
         setSelectedImage(mainImg);
 
-        // Ảnh phụ
         const subImages = (data.HinhAnhPhu || []).map((img: string) =>
           `${API_BASE}/${img.replace(/^\/+/, '')}`
         );
@@ -50,10 +56,8 @@ export default function ProductDetail() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* Ảnh chính */}
       {selectedImage && <Image source={{ uri: selectedImage }} style={styles.image} />}
 
-      {/* Slider ảnh phụ */}
       <FlatList
         data={extraImages}
         horizontal
@@ -70,6 +74,19 @@ export default function ProductDetail() {
       <Text style={styles.name}>{product.name}</Text>
       <Text style={styles.price}>{product.price.toLocaleString()}₫</Text>
 
+      {/* Số lượng & đã bán */}
+      <View style={{ flexDirection: 'row', marginBottom: 8 }}>
+        <Text style={{ fontSize: 14, color: '#666', marginRight: 12 }}>
+          Còn: {product.stock}
+        </Text>
+        <Text style={{ fontSize: 14, color: 'red' }}>
+          Đã bán: {product.sold}
+        </Text>
+      </View>
+      {product.stock === 0 && (
+        <Text style={{ color: 'red', fontWeight: 'bold', marginBottom: 8 }}>Hết hàng</Text>
+      )}
+
       {/* ⭐ Đánh giá */}
       <View style={styles.ratingRow}>
         {Array.from({ length: 5 }).map((_, idx) => (
@@ -78,47 +95,43 @@ export default function ProductDetail() {
         <Text style={{ marginLeft: 6, color: '#444' }}>(120 lượt đánh giá)</Text>
       </View>
 
-     {/* Thông số kỹ thuật */}
-<View style={styles.section}>
-  <Text style={styles.sectionTitle}>
-    <MaterialIcons name="build" size={18} color="#1e90ff" /> Thông số kỹ thuật
-  </Text>
-  <Text style={styles.text}>• CPU: {product.cpu || 'AMD Ryzen 7 5800H'}</Text>
-  <Text style={styles.text}>• RAM: {product.ram || '16GB DDR4'}</Text>
-  <Text style={styles.text}>• Ổ cứng: {product.storage || '512GB SSD NVMe'}</Text>
-  <Text style={styles.text}>• Card đồ họa: {product.vga || 'NVIDIA GeForce RTX 3060 6GB'}</Text>
-  <Text style={styles.text}>• Màn hình: {product.screen || '15.6 inch Full HD, 144Hz'}</Text>
-  <Text style={styles.text}>• Pin: {product.battery || '90Wh, sạc nhanh 230W'}</Text>
-</View>
+      {/* Thông số kỹ thuật */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>
+          <MaterialIcons name="build" size={18} color="#1e90ff" /> Thông số kỹ thuật
+        </Text>
+        <Text style={styles.text}>• CPU: {product.cpu || 'AMD Ryzen 7 5800H'}</Text>
+        <Text style={styles.text}>• RAM: {product.ram || '16GB DDR4'}</Text>
+        <Text style={styles.text}>• Ổ cứng: {product.storage || '512GB SSD NVMe'}</Text>
+        <Text style={styles.text}>• Card đồ họa: {product.vga || 'NVIDIA GeForce RTX 3060 6GB'}</Text>
+        <Text style={styles.text}>• Màn hình: {product.screen || '15.6 inch Full HD, 144Hz'}</Text>
+        <Text style={styles.text}>• Pin: {product.battery || '90Wh, sạc nhanh 230W'}</Text>
+      </View>
 
-{/* Mô tả sản phẩm */}
-<View style={styles.section}>
-  <Text style={styles.sectionTitle}>
-    <Ionicons name="information-circle-outline" size={18} color="#1e90ff" /> Mô tả sản phẩm
-  </Text>
-  <Text style={styles.text}>
-    {product.name} là laptop gaming mạnh mẽ dành cho game thủ và dân đồ họa.{"\n\n"}
-    Được trang bị CPU {product.cpu || 'AMD Ryzen 7 5800H'} và RAM {product.ram || '16GB DDR4'}, máy xử lý mượt mà các tác vụ từ chơi game nặng đến thiết kế đồ họa chuyên nghiệp.{"\n\n"}
-    Ổ cứng {product.storage || '512GB SSD NVMe'} giúp lưu trữ dữ liệu nhanh chóng và đáng tin cậy.{"\n\n"}
-    Card đồ họa {product.vga || 'NVIDIA GeForce RTX 3060 6GB'} mang lại trải nghiệm chơi game sống động và đồ họa mượt mà.{"\n\n"}
-    Màn hình {product.screen || '15.6 inch Full HD, 144Hz'} hiển thị sắc nét, màu sắc chính xác, nâng cao trải nghiệm khi giải trí và làm việc.{"\n\n"}
-    Pin {product.battery || '90Wh, sạc nhanh 230W'} đảm bảo thời gian sử dụng lâu dài.{"\n\n"}
-    Đây là sự lựa chọn lý tưởng cho học sinh, sinh viên, dân văn phòng và game thủ cần laptop cấu hình mạnh, thiết kế đẹp, giá cả hợp lý.
-  </Text>
-</View>
+      {/* Mô tả sản phẩm */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>
+          <Ionicons name="information-circle-outline" size={18} color="#1e90ff" /> Mô tả sản phẩm
+        </Text>
+        <Text style={styles.text}>
+          {product.name} là laptop gaming mạnh mẽ dành cho game thủ và dân đồ họa.{"\n\n"}
+          Được trang bị CPU {product.cpu} và RAM {product.ram}, xử lý mượt mà các tác vụ nặng.{"\n\n"}
+          Ổ cứng {product.storage} giúp lưu trữ nhanh và đáng tin cậy.{"\n\n"}
+          Card đồ họa {product.vga} mang lại trải nghiệm chơi game sống động.{"\n\n"}
+          Màn hình {product.screen} hiển thị sắc nét, màu chính xác.{"\n\n"}
+          Pin {product.battery} đảm bảo thời gian sử dụng lâu dài.
+        </Text>
+      </View>
 
       {/* Sản phẩm tương tự */}
       <SimilarProducts
-  products={flashSaleProducts.filter(p => p.id !== product.id)} // loại trừ chính sản phẩm
-  onPressItem={(item) => {
-    // chuyển sang chi tiết sản phẩm khác
-    // nếu dùng expo-router:
-  }}
-/>
-
+        products={flashSaleProducts.filter(p => p.id !== product.id)}
+        onPressItem={(item) => {}}
+      />
 
       <Button
-        title="🛒 Thêm vào giỏ hàng"
+        title={product.stock === 0 ? "Hết hàng" : "🛒 Thêm vào giỏ hàng"}
+        disabled={product.stock === 0}
         onPress={() => {
           addToCart(product);
           Alert.alert('Thành công', 'Đã thêm sản phẩm vào giỏ hàng!');

@@ -1,13 +1,14 @@
 // app/(tabs)/index.tsx
+// app/(tabs)/index.tsx
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet, Text } from 'react-native';
 import BannerSlider from '../../components/BannerSlider';
 import FlashSaleSection from '../../components/FlashSaleSection';
 import CategoryList from '../../components/CategoryList';
 import ProductSlider from '../../components/ProductSlider';
 import localProducts from '../../data/products';
 import { API_BASE, fetchProducts } from '../../utils/api';
-import  flashSaleProducts  from '../../data/products';
+import flashSaleProducts from '../../data/products';
 
 type Product = {
   id: number;
@@ -15,6 +16,8 @@ type Product = {
   price: number;
   image: any;
   category: string;
+  stock?: number;
+  sold?: number;
 };
 
 export default function HomeScreen() {
@@ -29,9 +32,7 @@ export default function HomeScreen() {
         id: item.MaSanPham,
         name: item.TenSanPham,
         price: parseFloat(item.Gia),
-        image: {
-          uri: `${API_BASE}/${item.HinhAnh.replace(/^\/+/, '')}`,
-        },
+        image: { uri: `${API_BASE}/${item.HinhAnh.replace(/^\/+/, '')}` },
         category:
           item.MaLoaiHang === 1 ? 'PC' :
           item.MaLoaiHang === 2 ? 'Laptop' :
@@ -39,6 +40,8 @@ export default function HomeScreen() {
           item.MaLoaiHang === 4 ? 'Laptop' :
           item.MaLoaiHang === 5 ? 'PC' :
           'Khác',
+        stock: item.SoLuong || 0,
+        sold: item.DaBan || 0,
       }));
       setApiProducts(mapped);
     });
@@ -61,8 +64,6 @@ export default function HomeScreen() {
   return (
     <ScrollView ref={scrollRef} style={styles.container}>
       <BannerSlider />
-
-
       <CategoryList onCategoryPress={handleCategoryPress} />
       <FlashSaleSection products={flashSaleProducts} />
 
@@ -97,12 +98,8 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
+  container: { flex: 1, backgroundColor: '#fff' },
 });
-
 
 
 // import React, { useEffect, useRef, useState } from 'react';

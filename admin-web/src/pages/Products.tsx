@@ -1,31 +1,35 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Table, Button, Popconfirm, message, Tag } from "antd";
+import axios from "axios";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 
-type Product = {
+// 🧱 Interface cho sản phẩm (khớp với CSDL tbl_SanPham)
+interface Product {
   MaSanPham: number;
   TenSanPham: string;
-  Gia: number | string;
+  MaLoaiHang: number;
+  SoLuong: number;
+  DaBan: number;
+  MoTa: string;
+  TrangThai: number;
   HinhAnh: string;
+  Gia: number;
   HinhAnhPhu?: string[];
-};
+}
 
-export default function Products() {
+const Products: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const getFullImageUrl = (path: string) => {
-    if (!path) return "";
-    return path.startsWith("http") ? path : `http://localhost:3000/${path}`;
-  };
-
+  // 🧩 Hàm load dữ liệu từ API
   const fetchProducts = async () => {
+    setLoading(true);
     try {
-      const response = await fetch("http://localhost:3000/api/products");
-      if (!response.ok) throw new Error("Lỗi khi lấy sản phẩm từ server");
-      const data = await response.json();
-      setProducts(data);
-    } catch (error) {
-      console.error("❌ Lỗi khi lấy sản phẩm:", error);
-      alert("Không thể lấy danh sách sản phẩm từ server.");
+      const res = await axios.get<Product[]>("http://localhost:3000/api/products");
+      setProducts(res.data);
+    } catch (err) {
+      console.error("❌ Lỗi khi tải sản phẩm:", err);
+      message.error("Không thể tải danh sách sản phẩm!");
     } finally {
       setLoading(false);
     }
@@ -35,124 +39,139 @@ export default function Products() {
     fetchProducts();
   }, []);
 
+  // 🗑️ Xóa sản phẩm
   const handleDelete = async (id: number) => {
-    const confirm = window.confirm("Bạn có chắc chắn muốn xoá sản phẩm này?");
-    if (!confirm) return;
-
     try {
-      const res = await fetch(`http://localhost:3000/api/products/${id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error("Không thể xoá sản phẩm");
+      await axios.delete(`http://localhost:3000/api/products/${id}`);
+      message.success("Đã xóa sản phẩm thành công!");
       setProducts((prev) => prev.filter((item) => item.MaSanPham !== id));
-      alert("✅ Đã xoá sản phẩm!");
-    } catch (error) {
-      console.error("❌ Lỗi xoá sản phẩm:", error);
-      alert("❌ Xảy ra lỗi khi xoá sản phẩm");
+    } catch (err) {
+      console.error("Lỗi khi xóa sản phẩm:", err);
+      message.error("Không thể xóa sản phẩm!");
     }
   };
 
+  // 🖼️ Render ảnh đầy đủ URL
+  const getFullImageUrl = (path: string) => {
+    if (!path) return "";
+    return path.startsWith("http") ? path : `http://localhost:3000/${path}`;
+  };
+
+  // 💡 Cấu hình bảng hiển thị
+  const columns = [
+    {
+      title: "Ảnh",
+      dataIndex: "HinhAnh",
+      key: "HinhAnh",
+      render: (img: string) => (
+        <img
+          src={getFullImageUrl(img)}
+          alt="product"
+          style={{ width: 60, height: 60, borderRadius: 8, objectFit: "cover" }}
+        />
+      ),
+    },
+    {
+      title: "Tên sản phẩm",
+      dataIndex: "TenSanPham",
+      key: "TenSanPham",
+      render: (text: string) => <b>{text}</b>,
+    },
+    { title: "Loại hàng", dataIndex: "MaLoaiHang", key: "MaLoaiHang" },
+    { title: "Tồn kho", dataIndex: "SoLuong", key: "SoLuong" },
+    { title: "Đã bán", dataIndex: "DaBan", key: "DaBan" },
+    {
+      title: "Giá (₫)",
+      dataIndex: "Gia",
+      key: "Gia",
+      render: (price: number) => (
+        <span style={{ color: "#1677ff", fontWeight: 500 }}>
+          {Number(price).toLocaleString()}₫
+        </span>
+      ),
+    },
+    {
+      title: "Trạng thái",
+      dataIndex: "TrangThai",
+      key: "TrangThai",
+      render: (status: number) =>
+        status === 1 ? (
+          <Tag color="green">Hiển thị</Tag>
+        ) : (
+          <Tag color="red">Ẩn</Tag>
+        ),
+    },
+    {
+      title: "Mô tả",
+      dataIndex: "MoTa",
+      key: "MoTa",
+      ellipsis: true,
+    },
+{
+  title: "Hành động",
+  key: "action",
+  align: "center" as const,
+  render: (_: any, record: Product) => (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "6px",
+      }}
+    >
+      <Button
+        type="text"
+        icon={<EditOutlined style={{ color: "#000" }} />} // icon đen trắng
+        onClick={() =>
+          (window.location.href = `/products/edit/${record.MaSanPham}`)
+        }
+        style={{ color: "#000", fontWeight: 500 }}
+      >
+        Sửa
+      </Button>
+
+      <Popconfirm
+        title="Bạn có chắc muốn xóa sản phẩm này?"
+        onConfirm={() => handleDelete(record.MaSanPham)}
+      >
+        <Button
+          type="text"
+          icon={<DeleteOutlined style={{ color: "red" }} />}
+          style={{ color: "red", fontWeight: 500 }}
+        >
+          Xóa
+        </Button>
+      </Popconfirm>
+    </div>
+  ),
+},
+  ];
+
   return (
-    <div style={styles.container}>
-      <h2 style={styles.title}>📦 Quản lý sản phẩm</h2>
+    <div style={{ padding: 24, backgroundColor: "#fff" }}>
+      <h2 style={{ fontSize: 22, fontWeight: "bold", marginBottom: 16 }}>
+        📦 Quản lý sản phẩm
+      </h2>
 
-      {loading ? (
-        <p>Đang tải sản phẩm...</p>
-      ) : (
-        <div>
-          {products.map((item) => (
-            <div key={item.MaSanPham} style={styles.item}>
-              <img
-                src={
-                  item.HinhAnhPhu && item.HinhAnhPhu.length > 0
-                    ? getFullImageUrl(item.HinhAnhPhu[0])
-                    : getFullImageUrl(item.HinhAnh)
-                }
-                alt={item.TenSanPham}
-                style={styles.image}
-              />
-              <div style={{ flex: 1 }}>
-                <div style={styles.name}>{item.TenSanPham}</div>
-                <div style={styles.price}>
-                  {Number(item.Gia).toLocaleString()}₫
-                </div>
-              </div>
-              <button
-                style={styles.iconBtn}
-                onClick={() =>
-                  (window.location.href = `/products/edit/${item.MaSanPham}`)
-                }
-              >
-                ✏️
-              </button>
-              <button
-                style={{ ...styles.iconBtn, marginLeft: 8 }}
-                onClick={() => handleDelete(item.MaSanPham)}
-              >
-                🗑️
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <button
-        style={styles.addBtn}
+      <Button
+        type="primary"
+        style={{ marginBottom: 16 }}
         onClick={() => (window.location.href = "/products/add")}
       >
-        + Thêm sản phẩm
-      </button>
+        ➕ Thêm sản phẩm
+      </Button>
+
+      <Table
+        columns={columns}
+        dataSource={products}
+        rowKey="MaSanPham"
+        loading={loading}
+        bordered
+        pagination={{ pageSize: 6 }}
+      />
     </div>
   );
-}
-
-const styles: { [key: string]: React.CSSProperties } = {
-  container: {
-    padding: 16,
-    backgroundColor: "#fff",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 12,
-  },
-  item: {
-    display: "flex",
-    alignItems: "center",
-    backgroundColor: "#f9f9f9",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  image: {
-    width: 50,
-    height: 50,
-    borderRadius: 6,
-    marginRight: 10,
-    objectFit: "cover",
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: 500,
-  },
-  price: {
-    fontSize: 14,
-    color: "#2196F3",
-  },
-  iconBtn: {
-    border: "none",
-    background: "transparent",
-    cursor: "pointer",
-    fontSize: 18,
-  },
-  addBtn: {
-    backgroundColor: "#4ea9ff",
-    color: "#fff",
-    padding: "12px 20px",
-    borderRadius: 8,
-    fontWeight: "bold",
-    border: "none",
-    marginTop: 12,
-    cursor: "pointer",
-  },
 };
+
+export default Products;
